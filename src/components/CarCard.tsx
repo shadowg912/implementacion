@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { Car } from "@/lib/db";
+import type { Car } from "@/data/cars";
 
 interface CarCardProps {
   car: Car;
