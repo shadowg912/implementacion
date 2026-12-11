@@ -41,17 +41,13 @@ function mapRowToCar(row: Record<string, unknown>): Car {
 let pool: Pool | null = null;
 let poolError: Error | null = null;
 
-export function getPool(): Pool {
-  if (poolError) throw poolError;
+export function getPool(): Pool | null {
+  if (poolError) return null;
   if (!pool) {
     try {
       const connectionString = process.env.DATABASE_URL;
       if (!connectionString) {
-        const err = new Error(
-          "DATABASE_URL no está definida. Crea un archivo .env.local con tu cadena de conexión a PostgreSQL.",
-        );
-        poolError = err;
-        throw err;
+        return null;
       }
       pool = new Pool({
         connectionString,
@@ -63,14 +59,17 @@ export function getPool(): Pool {
       });
     } catch (err) {
       poolError = err as Error;
-      throw err;
+      return null;
     }
   }
   return pool;
 }
 
 export async function getCars(): Promise<Car[]> {
-  const client = await getPool().connect();
+  const pool = getPool();
+  if (!pool) return [];
+
+  const client = await pool.connect();
   try {
     const result = await client.query(
       `SELECT id, make, model, year, price_per_day, currency, image, fuel,
@@ -87,7 +86,9 @@ export async function getCars(): Promise<Car[]> {
 export async function withClient<T>(
   callback: (client: PoolClient) => Promise<T>,
 ): Promise<T> {
-  const client = await getPool().connect();
+  const pool = getPool();
+  if (!pool) throw new Error("Base de datos no configurada");
+  const client = await pool.connect();
   try {
     return await callback(client);
   } finally {

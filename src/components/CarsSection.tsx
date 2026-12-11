@@ -4,16 +4,11 @@ import { CARS } from "@/data/cars";
 import CarCard from "@/components/CarCard";
 
 export default async function CarsSection() {
-  let cars: Car[] = [];
-  let error: string | null = null;
+  let cars: Car[] = await getCars();
   let usingFallback = false;
 
-  try {
-    cars = await getCars();
-  } catch (err) {
-    console.error("Error cargando coches desde la base de datos:", err);
-    error = err instanceof Error ? err.message : "No se pudo conectar con la base de datos.";
-    // Fallback a datos estáticos de demostración
+  // Fallback a datos estáticos si la BD no está configurada o no devolvió datos
+  if (cars.length === 0) {
     cars = CARS;
     usingFallback = true;
   }
@@ -43,24 +38,6 @@ export default async function CarsSection() {
               </svg>
               Usando datos de demostración. Conecta tu base de datos para ver el catálogo en vivo.
             </div>
-          </div>
-        )}
-
-        {error && !usingFallback && cars.length === 0 && (
-          <div className="text-center py-20 animate-fade-in">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-red-50 flex items-center justify-center mb-4">
-              <svg className="w-8 h-8 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </div>
-            <h3 className="text-xl font-semibold text-slate-900 mb-2">
-              No se pudo cargar el catálogo
-            </h3>
-            <p className="text-slate-600 max-w-md mx-auto">{error}</p>
-            <p className="text-sm text-slate-500 mt-3">
-              Asegúrate de que la base de datos esté accesible y de haber ejecutado
-              <code className="text-blue-600">scripts/init-db.sql</code>.
-            </p>
           </div>
         )}
 
